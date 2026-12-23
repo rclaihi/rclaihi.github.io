@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seeing Once is Enough? Online Geometry-Aware Token Pruning for 3D Question Answering</title>
+<meta name="description" content="The first online token-pruning method that can be integrated seamlessly with current MLLM models for 3D question answering tasks, without additional training and with lower memory usage.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rclai.cc/soie/">
+<meta property="og:title" content="Seeing Once is Enough?">
+<meta property="og:description" content="Online Geometry-Aware Token Pruning for 3D Question Answering">
+<meta property="og:image" content="https://rclai.cc/soie/static/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="Seeing Once is Enough? Online Geometry-Aware Token Pruning for 3D Question Answering">
+<meta name="citation_author" content="Lai, Ruei-Chi">
+<meta name="citation_author" content="Solarte, Bolivar">
+<meta name="citation_author" content="Wu, Chin-Hsuan">
+<meta name="citation_author" content="Tsai, Yi-Hsuan">
+<meta name="citation_author" content="Sun, Min">
+<meta name="citation_publication_date" content="2026/07/05">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2607.04079">
+<link rel="icon" href="../images/favicon/favicon.ico">
+<link rel="canonical" href="https://rclai.cc/soie/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+<style>
+/* Paper colours carry meaning: green = kept tokens, red = overlapped (pruned) tokens. */
+:root{
+  color-scheme:light;
+  --ink:#14181d; --body:#343c45; --mute:#626d78; --line:#dfe3e6; --panel:#f5f6f6; --paper:#fff;
+  --keep:#3f7f2f; --keep-soft:#e6f1e1; --prune:#c9281a;
+  --font:"Archivo",-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--body);font:400 1.0625rem/1.65 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-color:#a9b2ba;text-underline-offset:.2em}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--keep);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1080px,100% - 2.5rem);margin-inline:auto}
+.text{max-width:44rem}
+h1,h2,h3{color:var(--ink);text-wrap:balance;margin:0}
+h1{font-weight:800;font-size:clamp(2.6rem,7.6vw,5.25rem);line-height:1;letter-spacing:-.04em}
+h1 span{display:block;margin-top:1.1rem;font-weight:500;font-size:clamp(1.2rem,2.7vw,1.8rem);line-height:1.25;letter-spacing:-.015em}
+h2{font-weight:750;font-size:clamp(1.65rem,3.2vw,2.2rem);line-height:1.15;letter-spacing:-.025em;margin-bottom:1.1rem}
+h3{font-weight:700;font-size:1.2rem;line-height:1.3;letter-spacing:-.01em;margin-bottom:.45rem}
+p{margin:0 0 1rem}
+header{padding:clamp(2.75rem,7vw,5.5rem) 0 2.5rem}
+.authors{display:flex;flex-wrap:wrap;gap:.25rem 1.4rem;margin:2rem 0 .5rem;padding:0;list-style:none;font-size:1.125rem;font-weight:600}
+sup{font-size:.68em;line-height:0;font-weight:500;color:var(--mute);margin-left:.1em}
+.aff{display:flex;flex-wrap:wrap;gap:.1rem 1.4rem;margin:0;padding:0;list-style:none;color:var(--mute);font-size:.975rem}
+.aff sup{margin:0 .2em 0 0}
+.venue{margin:1.1rem 0 0;color:var(--ink);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.6rem}
+.links a,.links span{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.15rem;border-radius:.5rem;font-weight:650;text-decoration:none}
+.links a{background:var(--ink);color:#fff}
+.links a:hover{background:#333c46}
+.links span{border:1px solid var(--line);color:var(--mute)}
+section{padding:clamp(1.75rem,3.6vw,2.75rem) 0}
+figure{margin:0}
+video,figure img{display:block;width:100%;height:auto}
+video{border-radius:.75rem;background:#000;aspect-ratio:16/9}
+figure img{border-radius:.5rem}
+figcaption,.cap{color:var(--mute);font-size:.95rem;line-height:1.55;text-align:left}
+figcaption{margin-top:.9rem;max-width:52rem}
+figcaption b,.cap b{color:var(--ink)}
+.film{padding-top:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:2.25rem}
+.steps p{margin:0;font-size:1rem}
+.eq{overflow-x:auto;margin:.8rem 0 0;color:var(--ink)}
+math{font-size:1.08rem}
+.list{margin:0;padding-left:1.15rem}
+.list li{margin-bottom:.7rem}
+.list li::marker{color:var(--keep)}
+.scroll{overflow-x:auto;margin:0 0 2.75rem;border-bottom:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:52rem;font-size:.95rem;font-variant-numeric:tabular-nums}
+.cap{margin:1.75rem 0 .9rem;max-width:52rem}
+.duo .cap{margin-top:0}
+th,td{padding:.55rem .7rem;text-align:center;white-space:nowrap}
+th{color:var(--ink);font-weight:650}
+thead tr:first-child th{border-top:1px solid var(--ink)}
+thead tr:last-child th{border-bottom:1px solid var(--ink);font-weight:500;color:var(--mute);font-size:.88rem}
+th:first-child,td:first-child,.l{text-align:left}
+tbody th{font-weight:600}
+.grp th{padding-top:1rem;font-style:italic;font-weight:700}
+.top>*{border-top:1px solid var(--line)}
+.ours td:not([data-m]){background:var(--keep-soft)}
+td b{color:var(--ink);font-weight:750}
+.duo{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:start}
+.duo table{min-width:0}
+.duo .scroll{margin:0}
+pre{margin:0;padding:1.25rem 1.4rem;overflow-x:auto;background:var(--panel);border-radius:.6rem;color:var(--ink);font:.9rem/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.95rem}
+@media (max-width:820px){.steps,.duo{grid-template-columns:1fr;gap:1.75rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Seeing Once is Enough? <span>Online Geometry-Aware Token Pruning for 3D Question Answering</span></h1>
+  <ul class="authors">
+    <li><a href="https://rclai.cc/">Ruei-Chi Lai</a><sup>1</sup></li>
+    <li><a href="https://enriquesolarte.github.io/">Bolivar Solarte</a><sup>2</sup></li>
+    <li><a href="https://chinhsuanwu.github.io/">Chin-Hsuan Wu</a><sup>3</sup></li>
+    <li><a href="https://sites.google.com/site/yihsuantsai/">Yi-Hsuan Tsai</a><sup>4</sup></li>
+    <li><a href="https://aliensunmin.github.io/">Min Sun</a><sup>1</sup></li>
+  </ul>
+  <ul class="aff">
+    <li><sup>1</sup>National Tsing Hua University</li>
+    <li><sup>2</sup>Industrial Technology Research Institute ITRI</li>
+    <li><sup>3</sup>University of Toronto</li>
+    <li><sup>4</sup>Atmanity Inc.</li>
+  </ul>
+  <p class="venue">ICLR 2026 Workshop on Efficient Spatial Reasoning</p>
+  <div class="links">
+    <a href="https://arxiv.org/pdf/2607.04079">Paper</a>
+    <a href="https://arxiv.org/abs/2607.04079">arXiv</a>
+    <a href="#video">Video</a>
+    <span>Code (coming soon)</span>
+  </div>
+</header>
+
+<main>
+<section class="film wrap" id="promo">
+  <video controls muted autoplay loop playsinline preload="metadata" poster="static/promo.jpg" aria-label="Promotion video"><source src="static/promo.mp4" type="video/mp4"></video>
+</section>
+
+<section class="wrap" id="abstract">
+  <h2>Abstract</h2>
+  <p class="text">Recent Multi-modal Large Language Models (MLLMs) have demonstrated remarkable performance on 2D question answering tasks. However, extending these models to the 3D question answering remains challenging, as they typically require multiple views of the scene, which incurs substantial computational cost at inference. To mitigate this issue, existing solutions rely on strategic frame selection or token-merging algorithms that require preprocessing in advance all frames of the scene, i.e., an offline fashion. In contrast, we propose the first online token-pruning method that can be integrated seamlessly with current MLLM models for 3D question answering tasks, without additional training and with lower memory usage. Our key insight is to project each input frame into a shared voxel space using depth information and camera pose, identifying spatially-overlapped regions across frames and selectively pruning redundant image tokens before they enter the language model. Our method enables efficient online processing while reducing up to 50% of token usage. We apply this approach to Qwen2.5-VL-7B and Qwen3-VL-8B, demonstrating improved performance on the ScanQA, SQA3D, and OpenEQA-HM3D benchmarks.</p>
+</section>
+
+<section class="wrap" id="teaser">
+  <figure>
+    <img src="static/teaser.webp" width="2200" height="1055" alt="Left: posed RGB-D frames placed in a shared 3D scene. Top right: overlapped regions in red across three frames. Bottom right: the corresponding tokens are pruned before the vision-language model.">
+    <figcaption><b>Online token pruning.</b> Left: Sequentially received posed RGB-D frames are voxelized into a shared 3D space. Top right: Overlapped regions across frames are identified through voxel comparison. Bottom right: Redundant visual tokens corresponding to these regions are pruned prior to being fed into the VLM, enabling substantial reduction of token usage without compromising performance.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap" id="contributions">
+  <h2>Contributions</h2>
+  <ul class="list text">
+    <li>We propose the first training-free, geometry-aware token pruning method for 3D question answering that can be seamlessly integrated into existing 2D VLMs and run in an online manner.</li>
+    <li>Extensive experiments demonstrate that our pruning method can substantially reduce token usage while consistently improving performance across all settings.</li>
+    <li>We further evaluate our approach across multiple models and benchmarks (ScanQA, SQA3D, OpenEQA-HM3D), demonstrating both its strong generalization capabilities and its effectiveness for 3D question answering tasks.</li>
+  </ul>
+</section>
+
+<section class="wrap" id="method">
+  <h2>Method</h2>
+  <figure>
+    <img src="static/pipeline.webp" width="2400" height="1102" loading="lazy" alt="Pipeline: a sequence of posed RGB-D frames is projected into a shared 3D voxel space, giving a pixel-level mask and a token-level mask that prune visual tokens before the large language model.">
+    <figcaption><b>Pipeline of our method.</b> Our method processes frames sequentially via online 3D voxelization, generating a pixel-level mask <i>m</i> from overlapped regions and computing a token-level mask <i>m′</i> to effectively prune redundant tokens before they enter the LLM.</figcaption>
+  </figure>
+  <div class="steps">
+    <div>
+      <h3>3D projection</h3>
+      <p>Each posed RGB-D image is projected into the 3D world coordinate system and voxelized. A global voxel set <b>S</b> records all voxels visited by past frames. If a voxel already exists in <b>S</b>, it is considered overlapped, and it is back-projected onto the image plane to produce a pixel-level binary mask <i>m</i>.</p>
+    </div>
+    <div>
+      <h3>Token-level mask</h3>
+      <p>The mask is aggregated over patches, each corresponding to one visual token. A token is considered redundant when its overlap ratio reaches the pruning threshold <i>τ<sub>o</sub></i>.</p>
+      <div class="eq"><math display="block"><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false">|</mo><msub><mi mathvariant="script">B</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>∈</mo><msub><mi mathvariant="script">B</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow></munder><mi>m</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></math></div>
+    </div>
+    <div>
+      <h3>Token pruning</h3>
+      <p>Tokens from novel or unobserved regions are retained for feeding into the LLM. Redundant tokens are excluded from both the prefill and forward phases, reducing computational overhead and mitigating attention dilution.</p>
+      <div class="eq"><math display="block"><mi>e′</mi><mo>=</mo><mo stretchy="false">{</mo><msub><mi>e</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>∣</mo><msub><mi>m′</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn><mo stretchy="false">}</mo></math></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="results">
+  <h2>Results</h2>
+  <p class="text">For the online scenario, uniform sampling uses 20 frames. We apply our method on 30 uniformly sampled frames, while pruning overlapped visual tokens to match the baseline’s token budget. For the offline scenario, maximum coverage (MC) sampling adaptively selects frames, averaging around 20 per scene.</p>
+  <p class="cap" id="t1"><b>Overall performance comparisons for the online strategy.</b> “Fine-tuned” indicates that the model is trained on the ScanQA and SQA3D datasets.</p>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="t1"><table>
+    <thead>
+      <tr><th rowspan="2" scope="col">Model</th><th rowspan="2" scope="col" class="l">Sampling strategy</th><th colspan="3" scope="colgroup">ScanQA</th><th colspan="2" scope="colgroup">SQA3D</th><th colspan="2" scope="colgroup">OpenEQA-HM3D</th></tr>
+      <tr><th>EM ↑</th><th>CIDEr ↑</th><th>Tokens ↓</th><th>EM ↑</th><th>Tokens ↓</th><th>LLM Match ↑</th><th>Tokens ↓</th></tr>
+    </thead>
+    <tbody>
+      <tr class="grp"><th colspan="9" scope="rowgroup">Fine-tuned 3D LLMs</th></tr>
+      <tr><td>Video-3D LLM</td><td class="l">Uniform</td><td>29.6</td><td>99.6</td><td>-</td><td>58.3</td><td>-</td><td>-</td><td>-</td></tr>
+      <tr class="grp top"><th colspan="9" scope="rowgroup">Zero-shot 2D VLMs</th></tr>
+      <tr><td rowspan="2">Qwen2.5-VL-7B</td><td class="l">Uniform</td><td>24.1</td><td>65.6</td><td>37.1M</td><td>46.5</td><td>28.0M</td><td>53.1</td><td><b>4.4M</b></td></tr>
+      <tr class="ours"><td class="l">Uniform + Ours</td><td><b>25.1</b></td><td><b>69.3</b></td><td><b>32.6M</b></td><td><b>47.3</b></td><td><b>24.1M</b></td><td><b>58.2</b></td><td>5.2M</td></tr>
+      <tr class="top"><td rowspan="2">Qwen3-VL-8B</td><td class="l">Uniform</td><td>27.2</td><td>78.7</td><td>28.6M</td><td>50.2</td><td>21.5M</td><td>67.1</td><td><b>3.4M</b></td></tr>
+      <tr class="ours"><td class="l">Uniform + Ours</td><td><b>27.9</b></td><td><b>79.9</b></td><td><b>26.2M</b></td><td><b>50.7</b></td><td><b>19.4M</b></td><td><b>67.8</b></td><td>4.1M</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap" id="t2"><b>Overall performance comparisons for offline strategy.</b> We report DTC EM score when retaining 54% of the tokens with 12 uniformly sampled frames. “Fine-tuned” indicates that the model is trained on the ScanQA and SQA3D datasets.</p>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="t2"><table>
+    <thead>
+      <tr><th rowspan="2" scope="col">Model</th><th rowspan="2" scope="col" class="l">Sampling strategy</th><th colspan="3" scope="colgroup">ScanQA</th><th colspan="2" scope="colgroup">SQA3D</th></tr>
+      <tr><th>EM ↑</th><th>CIDEr ↑</th><th>Tokens ↓</th><th>EM ↑</th><th>Tokens ↓</th></tr>
+    </thead>
+    <tbody>
+      <tr class="grp"><th colspan="7" scope="rowgroup">Fine-tuned 3D LLMs</th></tr>
+      <tr><td>Video-3D LLM</td><td class="l">MC</td><td>29.8</td><td>100.3</td><td>-</td><td>-</td><td>-</td></tr>
+      <tr class="grp top"><th colspan="7" scope="rowgroup">Zero-shot 2D VLMs</th></tr>
+      <tr><td>LLava-OV-7B</td><td class="l">DTC</td><td>27.8</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+      <tr class="top"><td rowspan="2">Qwen2.5-VL-7B</td><td class="l">MC</td><td><b>26.2</b></td><td>70.9</td><td>38.6M</td><td><b>48.2</b></td><td>28.5M</td></tr>
+      <tr class="ours"><td class="l">MC + Ours</td><td>26.1</td><td><b>71.4</b></td><td><b>28.3M</b></td><td>47.8</td><td><b>20.8M</b></td></tr>
+      <tr class="top"><td rowspan="2">Qwen3-VL-8B</td><td class="l">MC</td><td>28.0</td><td>80.1</td><td>29.8M</td><td>50.5</td><td>22.0M</td></tr>
+      <tr class="ours"><td class="l">MC + Ours</td><td><b>28.2</b></td><td><b>80.5</b></td><td><b>22.5M</b></td><td><b>51.1</b></td><td><b>16.6M</b></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="wrap" id="ablation">
+  <h2>Ablation study</h2>
+  <div class="duo">
+    <figure>
+      <img src="static/ablation.webp" width="1500" height="1117" loading="lazy" alt="Exact Match against token usage for 20, 30, 50 and 70 frames, comparing our method with uniform sampling.">
+      <figcaption><b>Ablation on scaling the number of frames.</b> Our method maintains stable or improved performance while significantly reducing token usage compared to uniform sampling.</figcaption>
+    </figure>
+    <div><p class="cap" id="t3"><b>Ablation study on the pruning threshold <i>τ<sub>o</sub></i>.</b> We investigate how different threshold settings affect pruning behavior, with higher <i>τ<sub>o</sub></i> values leading to less aggressive token removal. The results demonstrate that a threshold of 100% performs the best. Qwen3-VL-8B on SQA3D, 70 uniformly sampled frames.</p>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="t3"><table>
+      <thead><tr><th class="l">Sampling strategy</th><th><i>τ<sub>o</sub></i></th><th>EM ↑</th><th>Tokens ↓</th></tr></thead>
+      <tbody>
+        <tr><td>Uniform</td><td>-</td><td>51.4</td><td>74.5M</td></tr>
+        <tr class="top"><td>Uniform + Ours</td><td>25%</td><td>49.6</td><td><b>10.7M</b></td></tr>
+        <tr><td>Uniform + Ours</td><td>50%</td><td>50.8</td><td>13.5M</td></tr>
+        <tr><td>Uniform + Ours</td><td>80%</td><td>50.8</td><td>19.4M</td></tr>
+        <tr class="ours"><td>Uniform + Ours</td><td>100%</td><td><b>52.2</b></td><td>35.2M</td></tr>
+      </tbody>
+    </table></div></div>
+  </div>
+</section>
+
+<section class="wrap" id="qualitative">
+  <h2>Qualitative results</h2>
+  <figure>
+    <img src="static/qualitative.webp" width="2400" height="1056" loading="lazy" alt="Two question answering examples comparing uniform and MC sampling with and without our method, with token usage.">
+    <figcaption>We adopt our method with two sampling strategies: uniform (left) and MC (right), on SQA3D and ScanQA, respectively. Our method consistently improves token efficiency and performance.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap" id="video">
+  <h2>Video</h2>
+  <video controls playsinline preload="none" poster="static/overview.jpg" aria-label="Overview video with real-world demo"><source src="static/overview.mp4" type="video/mp4"></video>
+</section>
+
+<section class="wrap" id="conclusion">
+  <h2>Conclusion</h2>
+  <p class="text">In this study, we propose an online, single-pass geometry-aware token pruning method that enhances 3D question answering performance while reducing visual token usage. Our approach projects image pixels into a shared voxel space to identify overlapped regions and generates a pruning mask to remove redundant tokens before feeding into the large language model, allowing the model to focus on novel and informative regions in 3D scenes.</p>
+</section>
+
+<section class="wrap" id="citation">
+  <h2>Citation</h2>
+<pre tabindex="0"><code>@article{lai2026seeing,
+  title={Seeing Once is Enough? Online Geometry-Aware Token Pruning for 3D Question Answering},
+  author={Lai, Ruei-Chi and Solarte, Bolivar and Wu, Chin-Hsuan and Tsai, Yi-Hsuan and Sun, Min},
+  journal={arXiv preprint arXiv:2607.04079},
+  year={2026}
+}</code></pre>
+</section>
+</main>
+<footer><div class="wrap"><a href="https://rclai.cc/">Ruei-Chi Lai</a></div></footer>
+</body>
+</html>
