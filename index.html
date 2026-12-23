@@ -73,6 +73,56 @@ document.addEventListener('keydown', function(e) {
 });
 </script>
 
+<tr onmouseout="fallverse_stop()" onmouseover="fallverse_start()" bgcolor="#ffffd0">
+  <td style="padding:16px;width:20%;vertical-align:middle">
+    <div class="one" style="cursor:zoom-in;" onclick="openLightbox('images/fallverse_teaser.jpg')">
+      <div class="two" id='fallverse_image'>
+        <img src='images/fallverse.gif' width=110%>
+      </div>
+      <img src='images/fallverse.gif' width=110%>
+    </div>
+    <script type="text/javascript">
+      function fallverse_start() {
+        document.getElementById('fallverse_image').style.opacity = "1";
+      }
+
+      function fallverse_stop() {
+        document.getElementById('fallverse_image').style.opacity = "0";
+      }
+      fallverse_stop()
+    </script>
+  </td>
+  <td style="padding:8px;width:80%;vertical-align:middle">
+    <a href="https://rclai.cc/FallVerse/">
+    <span class="papertitle">FallVerse: Benchmarking Vision-Language Models for Fall Understanding</span>
+    </a>
+    <br>
+    <strong>Ruei-Chi Lai</strong>,
+    <a href="https://shuoxing98.github.io/">Shuo Xing</a>,
+    <a href="https://reed-yang.github.io/">Siyuan Yang</a>,
+    <a href="https://ehehee.github.io/">Shuangyu Xie</a>,
+    <a href="https://9r-song.github.io/jiurun-song/">Jiurun Song</a>,
+    Davood Soleymanzadeh,
+    <a href="https://engineering.tamu.edu/civil/profiles/liang-xiao.html">Xiao Liang</a>,
+    <a href="https://engineering.tamu.edu/mechanical/profiles/zheng-minghui.html">Minghui Zheng</a>,
+    <a href="https://vztu.github.io/">Zhengzhong Tu</a>
+    <br>
+    <em>Under Review 2026</em>
+    <br>
+    <a href="https://rclai.cc/FallVerse/">project page</a>
+    /
+    <span style="color: #666;">arXiv</span> <span style="background: #ddd; color: #666; padding: 1px 6px; border-radius: 4px; font-size: 12px;">coming soon</span>
+    /
+    <span style="color: #666;">code</span> <span style="background: #ddd; color: #666; padding: 1px 6px; border-radius: 4px; font-size: 12px;">coming soon</span>
+    /
+    <span style="color: #666;">benchmark</span> <span style="background: #ddd; color: #666; padding: 1px 6px; border-radius: 4px; font-size: 12px;">coming soon</span>
+    <p></p>
+    <p>
+    Introduced the first large-scale video QA benchmark for fall understanding, with 12,995 questions over 982 indoor falls across 7 categories and 17 tasks, from contact timing to body-region injury risk. Ground truth comes from physics simulation, and the simulated falls are turned into realistic videos with a generative model, then checked by automated filtering and human validation.
+    </p>
+  </td>
+</tr>
+
 <tr onmouseout="soie_stop()" onmouseover="soie_start()" bgcolor="#ffffd0">
   <td style="padding:16px;width:20%;vertical-align:middle">
     <div class="one" style="cursor:zoom-in;" onclick="openLightbox('images/soie_teaser.jpg')">
